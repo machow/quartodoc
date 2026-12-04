@@ -249,6 +249,21 @@ def test_render_doc_class_attributes_section(snapshot, renderer):
     assert res == snapshot
 
 
+def test_render_doc_class_adds_properties_to_explicit_attributes(renderer):
+    bp = blueprint(
+        Auto(name="quartodoc.tests.example_class.AttributesAndProperties"),
+        parser="google",
+    )
+    result = renderer.render(bp)
+
+    assert result.count("Explicit attribute description.") == 1
+    assert result.count("Explicit property description.") == 1
+    assert "should not replace the explicit one" not in result
+    assert "Discovered property description." in result
+    assert "Discovered cached property description." in result
+    assert "undocumented" not in result
+
+
 @pytest.mark.parametrize("parser", ["google", "numpy", "sphinx"])
 def test_render_docstring_styles(snapshot, renderer, parser):
     package = "quartodoc.tests.example_docstring_styles"

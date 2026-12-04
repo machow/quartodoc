@@ -1,3 +1,6 @@
+from functools import cached_property
+
+
 class C:
     """The short summary.
 
@@ -61,3 +64,30 @@ class AttributesTable:
 
     def __init__(self):
         self.z: float = 1
+
+
+class AttributesAndProperties:
+    """An example with explicit and discovered member documentation.
+
+    Attributes:
+        value (int): Explicit attribute description.
+        manual (int): Explicit property description.
+    """
+
+    value: int
+    undocumented: int
+
+    @property
+    def manual(self) -> int:
+        """This property description should not replace the explicit one."""
+        return 1
+
+    @property
+    def live(self) -> int:
+        """Discovered property description."""
+        return 2
+
+    @cached_property
+    def cached(self) -> int:
+        """Discovered cached property description."""
+        return 3

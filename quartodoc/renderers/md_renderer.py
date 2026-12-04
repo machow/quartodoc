@@ -497,6 +497,7 @@ class MdRenderer(Renderer):
         attr_docs = []
         meth_docs = []
         class_docs = []
+        properties = []
 
         if el.members:
             sub_header = "#" * (self.crnt_header_level + 1)
@@ -506,17 +507,9 @@ class MdRenderer(Renderer):
 
             header = "| Name | Description |\n| --- | --- |"
 
-            # attribute summary table ----
-            # docstrings can define an attributes section. If that exists on
-            # then we skip summarizing each attribute into a table.
-            # TODO: for now, we skip making an attribute table on classes, unless
-            # they contain an attributes section in the docstring
-            if (
-                raw_attrs
-                and not _has_attr_section(el.obj.docstring)
-                # TODO: what should backwards compat be?
-                # and not isinstance(el, layout.DocClass)
-            ):
+            # Keep the explicit attribute section, but include properties with
+            # their own docstrings that it doesn't already document.
+            if raw_attrs and not _has_attr_section(el.obj.docstring):
                 # Collect SummaryRow objects and render as TOC
                 attr_rows = [self.summarize(attr) for attr in raw_attrs]
                 _attrs_table = self._render_summary_table(
@@ -524,6 +517,13 @@ class MdRenderer(Renderer):
                 )
                 attrs = f"{sub_header} Attributes\n\n{_attrs_table}"
                 attr_docs.append(attrs)
+            elif isinstance(el, layout.DocClass):
+                properties = [
+                    member.obj
+                    for member in raw_attrs
+                    if "property" in member.obj.labels
+                    and member.obj.docstring is not None
+                ]
 
             # classes summary table ----
             if raw_classes:
@@ -570,7 +570,11 @@ class MdRenderer(Renderer):
         sig_part = [str_sig] if self.show_signature else []
 
         with self._increment_header():
-            body = self.render(el.obj)
+            docstring = el.obj.docstring
+            if properties and docstring is not None:
+                body = self._render_docstring(docstring, properties)
+            else:
+                body = self.render(el.obj)
 
         return "\n\n".join(
             [title, *sig_part, body, *attr_docs, *class_docs, *meth_docs]
@@ -601,10 +605,37 @@ class MdRenderer(Renderer):
 
     @dispatch
     def render(self, el: dc.Docstring):
+        return self._render_docstring(el)
+
+    def _render_docstring(self, el: dc.Docstring, properties=()):
         str_body = []
         patched_sections = qast.transform(el.parsed)
 
+        if properties:
+            documented = {
+                entry.name
+                for section in patched_sections
+                if isinstance(section, ds.DocstringSectionAttributes)
+                for entry in section.value
+            }
+            extra = [
+                ds.DocstringAttribute(
+                    prop.name,
+                    description=prop.docstring.value,
+                    annotation=prop.annotation,
+                )
+                for prop in properties
+                if prop.name not in documented
+            ]
+        else:
+            extra = []
+
         for section in patched_sections:
+            if extra and isinstance(section, ds.DocstringSectionAttributes):
+                section = ds.DocstringSectionAttributes(
+                    [*section.value, *extra], title=section.title
+                )
+                extra = []
             title = section.title or section.kind.value
             body: str = self.render(section)
 
