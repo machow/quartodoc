@@ -566,8 +566,11 @@ class MdRenderer(Renderer):
                         [self.render(x) for x in raw_meths if isinstance(x, layout.Doc)]
                     )
 
-        str_sig = self.signature(el)
-        sig_part = [str_sig] if self.show_signature else []
+        sig_part = (
+            [self.signature(el)]
+            if self.show_signature and isinstance(el, layout.DocClass)
+            else []
+        )
 
         with self._increment_header():
             body = self.render(el.obj)

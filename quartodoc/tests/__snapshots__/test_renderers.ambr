@@ -311,8 +311,6 @@
   '''
   # quartodoc.tests.example { #quartodoc.tests.example }
   
-  `tests.example`
-  
   A module
   
   ## Attributes
@@ -374,8 +372,6 @@
   '''
   # quartodoc.tests.example { #quartodoc.tests.example }
   
-  `tests.example`
-  
   A module
   
   ## Attributes
@@ -436,8 +432,6 @@
 # name: test_render_doc_module[linked]
   '''
   # quartodoc.tests.example { #quartodoc.tests.example }
-  
-  `tests.example`
   
   A module
   
