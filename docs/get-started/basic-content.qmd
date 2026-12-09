@@ -55,7 +55,24 @@ quartodoc:
         - renderers         # module: quartodoc.renderers
 ```
 
-The functions listed in `contents` are those that are available for import from the package (`quartodoc` in this instance).
+The names in `contents` are relative to the configured package (`quartodoc` in this instance).
+
+### Documenting a CLI function
+
+If your package defines a function in `example_pkg/cli.py`, you can document it like any other function:
+
+```yaml
+quartodoc:
+  package: example_pkg
+  sections:
+    - title: Command line
+      desc: ""
+      contents:
+        - cli.main
+```
+
+Use `cli.main`, not `example_pkg.cli.main`. Quartodoc looks up the name inside
+`example_pkg` and renders the Python function's docstring, not its command-line help.
 
 ## Module and class members
 
